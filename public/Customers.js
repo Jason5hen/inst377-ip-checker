@@ -11,6 +11,7 @@ async function createCustomer() {
     },
   }).then((result) => result.json());
 
+  //grab the list again so the new person shows up
   await loadCustomerData();
 }
 
@@ -38,7 +39,6 @@ async function loadCustomerData() {
 
       table.appendChild(tableRow);
 
-      // Add Data to the table
       resultJson.forEach((customer) => {
         const customerTableRow = document.createElement('tr');
         const customerTableFirstName = document.createElement('td');
@@ -56,6 +56,7 @@ async function loadCustomerData() {
         table.appendChild(customerTableRow);
       });
 
+      //otherwise we get another table every time
       const preExistingTable = document.getElementById('customerInfoTable');
       if (preExistingTable) {
         preExistingTable.remove();

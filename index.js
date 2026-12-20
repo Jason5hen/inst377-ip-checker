@@ -1,82 +1,126 @@
-const express = require('express');
-const bodyParser = require('body-parser');
-const supabaseClient = require('@supabase/supabase-js');
-const { isValidStateAbbreviation } = require('usa-state-validator');
-const dotenv = require('dotenv');
+//Using wk13 template
+
+const express = require("express");
+const bodyParser = require("body-parser");
+const supabaseClient = require("@supabase/supabase-js");
+const dotenv = require("dotenv");
 
 const app = express();
 const port = 3000;
 dotenv.config();
 
 app.use(bodyParser.json());
-app.use(express.static(__dirname + '/public'));
 
-// Initialize Supabase Client
+//these come from .env
 const supabaseUrl = process.env.SUPABASE_URL;
 const supabaseKey = process.env.SUPABASE_KEY;
 const supabase = supabaseClient.createClient(supabaseUrl, supabaseKey);
 
-app.get('/', (req, res) => {
-  res.sendFile('public/Customers.html', { root: __dirname });
+app.get("/", (req, res) => {
+  res.sendFile("public/index.html", { root: __dirname });
 });
 
-app.get('/customers', async (req, res) => {
-  console.log('Attempting to get all Customers');
+app.use(express.static(__dirname + "/public"));
 
-  const { data, error } = await supabase.from('customer').select();
+app.get("/scan", async (req, res) => {
+  //don't reuse the last scan if i switch networks
+  res.set("Cache-Control", "no-store");
+  let url = "https://hackmyip.com/api/ip";
+
+  //on vercel we'd get the server's ip if we used the same url
+  if (process.env.VERCEL) {
+    const ip = req.headers["x-vercel-forwarded-for"];
+    if (!ip) {
+      return res
+        .status(400)
+        .json({ message: "Could not find your IP address." });
+    }
+    url = "https://hackmyip.com/api/lookup?ip=" + encodeURIComponent(ip);
+  }
+
+  try {
+    const response = await fetch(url);
+    const result = await response.json();
+    if (!response.ok || !result.success) {
+      return res
+        .status(502)
+        .json({ message: "HackMyIP could not look up this address." });
+    }
+
+    const data = result.data;
+    res.json({
+      ip: data.ip,
+      city: data.location.city || null,
+      country: data.location.country_name || data.location.country || null,
+      latitude: data.location.latitude,
+      longitude: data.location.longitude,
+      isp: data.network.isp || null,
+      proxy:
+        typeof data.privacy.proxy === "boolean" ? data.privacy.proxy : null,
+    });
+  } catch (error) {
+    res
+      .status(502)
+      .json({ message: "Could not get a response from HackMyIP." });
+  }
+});
+
+app.get("/history", async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  //newest check goes at the top
+  const { data, error } = await supabase
+    .from("checks")
+    .select()
+    .order("created_at", { ascending: false });
 
   if (error) {
-    console.log(`Error: ${JSON.stringify(error)}`);
     res.statusCode = 500;
     res.json({
-      message: 'An error occurred when attempting to retrieve your data',
+      message: "An error occurred when attempting to retrieve your data",
     });
   } else {
-    console.log(`Recieved Data: ${JSON.stringify(data)}`);
     res.json(data);
   }
 });
 
-app.post('/customer', async (req, res) => {
-  console.log('Attempting to add Customer');
-  console.log(`Request: ${JSON.stringify(req.body)}`);
+app.post("/history", async (req, res) => {
+  const { city, country, isp, proxy } = req.body || {};
+  const fields = [city, country, isp];
 
-  const firstName = req.body.firstName;
-  const lastName = req.body.lastName;
-  const state = req.body.state;
-
-  if (!isValidStateAbbreviation(state)) {
-    console.log(`State: ${state} is Invalid`);
+  //sometimes the lookup comes back without a city
+  if (
+    fields.every((value) => value === null) ||
+    fields.some(
+      (value) =>
+        value !== null &&
+        (typeof value !== "string" || !value.trim() || value.length > 200),
+    ) ||
+    (proxy !== null && typeof proxy !== "boolean")
+  ) {
     res.statusCode = 400;
     res.json({
-      message: `${state} is not a valid 2 Letter Abbreviation for a state`,
+      message:
+        "Send city, country, isp and proxy. Use null for unknown values.",
     });
     return;
   }
 
+  //leave the ip and map coordinates out of history
   const { data, error } = await supabase
-    .from('customer')
-    .insert([
-      {
-        customer_first_name: firstName,
-        customer_last_name: lastName,
-        customer_state: state,
-      },
-    ])
+    .from("checks")
+    .insert([{ city, country, isp, proxy }])
     .select();
 
   if (error) {
-    console.log(`Error: ${JSON.stringify(error)}`);
     res.statusCode = 500;
     res.json({
-      message: 'An error occurred when attempting to save your data',
+      message: "An error occurred when attempting to save your data",
     });
   } else {
-    console.log(`Saved Data: ${JSON.stringify(data)}`);
-    res.json(data);
+    res.status(201).json(data[0]);
   }
 });
 
-app.listen(port, () => {
+app.listen(port, "127.0.0.1", () => {
   console.log(`App is available on port: ${port}`);
 });

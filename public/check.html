@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Check IP | IP Checker</title>
+  </head>
+  <body>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/about.html">About</a>
+      <a href="/check.html">Check IP</a>
+    </nav>
+    <main>
+      <h1>Check your IP</h1>
+      <p>This check sends your public IP address to HackMyIP.</p>
+      <button type="button" id="check">Check IP</button>
+
+      <section>
+        <h2>Results</h2>
+        <p id="status" role="status">No check yet.</p>
+        <dl id="results" hidden>
+          <dt>Public IP address</dt>
+          <dd id="ip"></dd>
+          <dt>Approximate location</dt>
+          <dd id="location"></dd>
+          <dt>Internet provider</dt>
+          <dd id="isp"></dd>
+          <dt>Proxy detected</dt>
+          <dd id="proxy"></dd>
+        </dl>
+        <p>Data from <a href="https://hackmyip.com/api">HackMyIP</a> and
+          <a href="https://db-ip.com">IP Geolocation by DB-IP</a>.</p>
+      </section>
+
+      <section>
+        <h2>Saved checks</h2>
+        <p>Anyone using this app can see saved checks.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>City</th>
+              <th>Country</th>
+              <th>Provider</th>
+              <th>Proxy detected</th>
+            </tr>
+          </thead>
+          <tbody id="history"></tbody>
+        </table>
+      </section>
+    </main>
+  </body>
+</html>
