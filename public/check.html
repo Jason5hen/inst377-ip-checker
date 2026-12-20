@@ -1,13 +1,22 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Check IP | IP Checker</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
-    <link rel="stylesheet" href="style.css">
-    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" defer></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.js" defer></script>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script
+      src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+      defer
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.js"
+      defer
+    ></script>
     <script src="check.js" defer></script>
   </head>
   <body>
@@ -18,13 +27,16 @@
     </nav>
     <main>
       <h1>Check your IP</h1>
-      <p>This check sends your public IP address to HackMyIP and loads map tiles from OpenStreetMap.</p>
+      <p>
+        This check sends your public IP address to HackMyIP and loads map tiles
+        from OpenStreetMap.
+      </p>
       <button type="button" id="check">Check IP</button>
 
       <section>
         <h2>Results</h2>
         <p id="status" role="status">No check yet.</p>
-        <div class="scan">
+        <!--keep these hidden until we get a result-->
         <dl id="results" hidden>
           <dt>Public IP address</dt>
           <dd id="ip"></dd>
@@ -36,10 +48,11 @@
           <dd id="proxy"></dd>
         </dl>
         <div id="map" aria-label="Approximate IP location" hidden></div>
-        </div>
         <button type="button" id="save" hidden>Save check</button>
-        <p class="source">Data from <a href="https://hackmyip.com/api">HackMyIP</a> and
-          <a href="https://db-ip.com">IP Geolocation by DB-IP</a>.</p>
+        <p>
+          Data from <a href="https://hackmyip.com/api">HackMyIP</a> and
+          <a href="https://db-ip.com">IP Geolocation by DB-IP</a>.
+        </p>
       </section>
 
       <section>
@@ -47,21 +60,26 @@
         <p>Anyone using this app can see saved checks.</p>
         <p id="historyStatus" role="status"></p>
         <div id="chartBox" hidden>
-          <canvas id="chart" role="img" aria-label="Saved checks by proxy detection result"></canvas>
+          <canvas
+            id="chart"
+            role="img"
+            aria-label="Saved checks by proxy detection result"
+          ></canvas>
         </div>
         <div class="tableBox">
-        <table>
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>City</th>
-              <th>Country</th>
-              <th>Provider</th>
-              <th>Proxy detected</th>
-            </tr>
-          </thead>
-          <tbody id="history"></tbody>
-        </table>
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>City</th>
+                <th>Country</th>
+                <th>Provider</th>
+                <th>Proxy detected</th>
+              </tr>
+            </thead>
+            <!--check.js fills in the rows-->
+            <tbody id="history"></tbody>
+          </table>
         </div>
       </section>
     </main>

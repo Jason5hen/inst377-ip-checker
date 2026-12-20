@@ -1,81 +1,53 @@
 body {
-  margin: 0;
-  font: 1rem/1.55 system-ui, sans-serif;
-  color: #182e3b;
-  background: #f5f8fa;
-}
-
-nav, main {
-  max-width: 58rem;
-  margin: auto;
-  padding: 0 5%;
+  font-family: Arial, sans-serif;
+  max-width: 900px;
+  margin: 1rem auto;
+  padding: 0 1rem;
 }
 
 nav {
   display: flex;
-  gap: 2rem;
-  border-bottom: 1px solid #ccd8dd;
+  gap: 1rem;
 }
-
-nav a {
-  padding: 1rem 0;
-  color: inherit;
-  text-decoration: none;
-  font-weight: 600;
-}
-
-a, nav a:hover, nav a[aria-current] {
-  color: #06665e;
-}
-
 nav a[aria-current] {
-  border-bottom: 3px solid;
+  font-weight: bold;
 }
-
-main { margin: 3rem auto; }
-h1, h2 { line-height: 1.2; margin: 0; }
-h1 { font-size: 2.25rem; }
-p { max-width: 65ch; }
-
-button, .button {
-  background: #08766c;
-  color: white;
+button {
   font: inherit;
-  font-weight: 600;
-  padding: .7rem 1.25rem;
-  border: none;
-  border-radius: .4rem;
-  cursor: pointer;
+  padding: 0.4rem 0.8rem;
+}
+dd {
+  margin: 0 0 0.5rem;
+  overflow-wrap: anywhere;
+}
+dt {
+  font-weight: bold;
 }
 
-.button { display: inline-block; text-decoration: none; }
-button:hover, .button:hover { background: #07574f; }
-button:disabled { opacity: .65; cursor: wait; }
-
-section {
-  background: white;
-  border: 1px solid #dae3e7;
-  border-radius: .6rem;
-  margin-top: 1.5rem;
-  padding: 1.5rem;
+/*leaflet needs a height or the map won't show*/
+#map {
+  height: 260px;
+  margin-bottom: 1rem;
+}
+#chartBox {
+  position: relative;
+  height: 180px;
+}
+#chart {
+  max-width: 100%;
 }
 
-.scan { display: flex; gap: 1rem; }
-dl { flex: 1; margin: 0; min-width: 0; }
-dt, .source { color: #506471; font-size: .9rem; }
-dd { margin: 0 0 .8rem; font-weight: 600; overflow-wrap: anywhere; }
-#map { width: 55%; height: 17rem; }
-#save { margin-top: 1rem; }
-#chartBox { position: relative; height: 11rem; margin-bottom: 1rem; }
-#chart { max-width: 100%; }
-.tableBox { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; font-size: .95rem; }
-th, td { text-align: left; padding: .7rem; border-bottom: 1px solid #dae3e7; }
-th { background: #edf5f5; white-space: nowrap; }
-
-@media (max-width: 640px) {
-  main { margin: 2rem auto; }
-  section { padding: 1rem; }
-  .scan { display: block; }
-  #map { width: 100%; height: 14rem; }
+/*let the table scroll on smaller screens*/
+.tableBox {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th,
+td {
+  text-align: left;
+  padding: 0.5rem;
+  border: 1px solid #aaa;
 }

@@ -11,14 +11,22 @@ function showMap(check) {
   const box = document.getElementById("map");
   const lat = parseFloat(check.latitude);
   const lng = parseFloat(check.longitude);
-  if (!window.L || isNaN(lat) || isNaN(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return;
+  if (
+    !window.L ||
+    isNaN(lat) ||
+    isNaN(lng) ||
+    Math.abs(lat) > 90 ||
+    Math.abs(lng) > 180
+  )
+    return;
 
   box.hidden = false;
   //start over if we check a different network
   if (map) map.remove();
   map = L.map("map").setView([lat, lng], 10);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    attribution:
+      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   }).addTo(map);
   L.marker([lat, lng]).addTo(map);
 }
@@ -28,36 +36,49 @@ function showChart(checks) {
   box.hidden = !window.Chart || checks.length === 0;
   if (box.hidden) return;
 
-  const counts = { Yes: 0, No: 0, Unknown: 0 };
-  checks.forEach((check) => {
-    counts[proxyText(check.proxy)]++;
-  });
+  //count each saved check once, even if the provider repeats
+  let yes = 0;
+  let no = 0;
+  let unknown = 0;
+  for (let i = 0; i < checks.length; i++) {
+    const result = proxyText(checks[i].proxy);
+    if (result === "Yes") {
+      yes++;
+    } else if (result === "No") {
+      no++;
+    } else {
+      unknown++;
+    }
+  }
 
   if (chart) chart.destroy();
   chart = new Chart(document.getElementById("chart"), {
     type: "bar",
     data: {
       labels: ["Proxy detected", "No proxy detected", "Unknown"],
-      datasets: [{
-        label: "Saved checks",
-        data: [counts.Yes, counts.No, counts.Unknown],
-        backgroundColor: ["#b45309", "#08766c", "#64748b"],
-        maxBarThickness: 32
-      }]
+      datasets: [
+        {
+          label: "Saved checks",
+          data: [yes, no, unknown],
+          backgroundColor: ["#b45309", "#08766c", "#64748b"],
+          maxBarThickness: 32,
+        },
+      ],
     },
     options: {
       indexAxis: "y",
       maintainAspectRatio: false,
       plugins: { legend: { display: false } },
-      scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
-    }
+      scales: { x: { beginAtZero: true, ticks: { precision: 0 } } },
+    },
   });
 }
 
 function proxyText(proxy) {
   //unknown doesn't mean no
   if (proxy === null) return "Unknown";
-  return proxy ? "Yes" : "No";
+  if (proxy) return "Yes";
+  return "No";
 }
 
 async function checkIP() {
@@ -73,10 +94,19 @@ async function checkIP() {
     currentCheck = await response.json();
 
     document.getElementById("ip").textContent = currentCheck.ip;
-    const place = [currentCheck.city, currentCheck.country].filter(Boolean);
-    document.getElementById("location").textContent = place.join(", ") || "Unknown";
+    let place = "Unknown";
+    if (currentCheck.city && currentCheck.country) {
+      place = currentCheck.city + ", " + currentCheck.country;
+    } else if (currentCheck.city) {
+      place = currentCheck.city;
+    } else if (currentCheck.country) {
+      place = currentCheck.country;
+    }
+    document.getElementById("location").textContent = place;
     document.getElementById("isp").textContent = currentCheck.isp || "Unknown";
-    document.getElementById("proxy").textContent = proxyText(currentCheck.proxy);
+    document.getElementById("proxy").textContent = proxyText(
+      currentCheck.proxy,
+    );
     results.hidden = false;
     saveButton.hidden = false;
     message.textContent = "Check complete.";
@@ -101,8 +131,8 @@ async function saveCheck() {
         city: currentCheck.city,
         country: currentCheck.country,
         isp: currentCheck.isp,
-        proxy: currentCheck.proxy
-      })
+        proxy: currentCheck.proxy,
+      }),
     });
     if (!response.ok) throw new Error();
     message.textContent = "Check saved.";
@@ -128,7 +158,13 @@ async function loadHistory() {
     checks.forEach((check) => {
       const row = document.createElement("tr");
       const date = new Date(check.created_at).toLocaleString();
-      const values = [date, check.city, check.country, check.isp, proxyText(check.proxy)];
+      const values = [
+        date,
+        check.city,
+        check.country,
+        check.isp,
+        proxyText(check.proxy),
+      ];
       values.forEach((value) => {
         const cell = document.createElement("td");
         cell.textContent = value || "Unknown";
@@ -139,7 +175,8 @@ async function loadHistory() {
     historyStatus.textContent = checks.length ? "" : "No saved checks yet.";
     showChart(checks);
   } catch (error) {
-    historyStatus.textContent = "Could not load saved checks. Refresh to try again.";
+    historyStatus.textContent =
+      "Could not load saved checks. Refresh to try again.";
   }
 }
 

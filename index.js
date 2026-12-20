@@ -41,6 +41,7 @@ app.get("/scan", async (req, res) => {
   try {
     const response = await fetch(url);
     const result = await response.json();
+    //hackmyip also tells us if the lookup worked in the json
     if (!response.ok || !result.success) {
       return res
         .status(502)
@@ -83,18 +84,19 @@ app.get("/history", async (req, res) => {
   }
 });
 
+function validText(value) {
+  //sometimes the lookup comes back without a city
+  if (value === null) return true;
+  return typeof value === "string" && value.trim() !== "" && value.length <= 200;
+}
+
 app.post("/history", async (req, res) => {
   const { city, country, isp, proxy } = req.body || {};
-  const fields = [city, country, isp];
-
-  //sometimes the lookup comes back without a city
   if (
-    fields.every((value) => value === null) ||
-    fields.some(
-      (value) =>
-        value !== null &&
-        (typeof value !== "string" || !value.trim() || value.length > 200),
-    ) ||
+    (city === null && country === null && isp === null) ||
+    !validText(city) ||
+    !validText(country) ||
+    !validText(isp) ||
     (proxy !== null && typeof proxy !== "boolean")
   ) {
     res.statusCode = 400;
