@@ -63,7 +63,7 @@ function showChart(checks) {
         {
           label: "Saved checks",
           data: [yes, no, unknown],
-          backgroundColor: ["#b45309", "#08766c", "#64748b"],
+          backgroundColor: ["#00ff41", "#00b83a", "#86ffac"],
           maxBarThickness: 32,
         },
       ],
