@@ -3,7 +3,8 @@ body {
   color: #00ff41;
   background-color: black;
   background-image: repeating-linear-gradient(
-    transparent 0 3px, rgba(0, 255, 65, 0.035) 3px 4px
+    transparent 0 3px,
+    rgba(0, 255, 65, 0.035) 3px 4px
   );
   display: flex;
   flex-direction: column;
@@ -83,10 +84,14 @@ h1 {
   animation: blink 1.2s steps(1) infinite;
 }
 @keyframes blink {
-  50% { opacity: 0; }
+  50% {
+    opacity: 0;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .home h1::after { animation: none; }
+  .home h1::after {
+    animation: none;
+  }
 }
 .home p {
   max-width: 48ch;
@@ -141,8 +146,12 @@ dt::after {
     grid-template-columns: 1fr;
     gap: 0.35rem;
   }
-  dd { margin: 0 0 0.5rem 2ch; }
-  dt::after { float: none; }
+  dd {
+    margin: 0 0 0.5rem 2ch;
+  }
+  dt::after {
+    float: none;
+  }
 }
 
 /*leaflet needs a height or the map won't show*/
