@@ -52,6 +52,9 @@ function showChart(checks) {
   }
 
   if (chart) chart.destroy();
+  //the chart draws its own text
+  Chart.defaults.color = "#00ff41";
+  Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
   chart = new Chart(document.getElementById("chart"), {
     type: "bar",
     data: {

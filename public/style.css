@@ -1,8 +1,24 @@
 body {
-  font-family: Arial, sans-serif;
+  font-family: Consolas, "Courier New", monospace;
+  color: #00ff41;
+  background-color: black;
   max-width: 900px;
   margin: 1rem auto;
   padding: 0 1rem;
+}
+
+a {
+  color: inherit;
+}
+
+/*keep the map controls readable too*/
+button,
+#map .leaflet-bar a,
+#map .leaflet-control-attribution,
+#map .leaflet-control-attribution a {
+  color: #00ff41;
+  background-color: black;
+  font-family: inherit;
 }
 
 nav {
@@ -26,6 +42,7 @@ dt {
 
 /*leaflet needs a height or the map won't show*/
 #map {
+  font-family: inherit;
   height: 260px;
   margin-bottom: 1rem;
 }
@@ -37,7 +54,6 @@ dt {
   max-width: 100%;
 }
 
-/*let the table scroll on smaller screens*/
 .tableBox {
   overflow-x: auto;
 }
