@@ -72,7 +72,14 @@ function showChart(checks) {
       indexAxis: "y",
       maintainAspectRatio: false,
       plugins: { legend: { display: false } },
-      scales: { x: { beginAtZero: true, ticks: { precision: 0 } } },
+      scales: {
+        x: {
+          beginAtZero: true,
+          ticks: { precision: 0 },
+          grid: { color: "#104426" },
+        },
+        y: { grid: { color: "#104426" } },
+      },
     },
   });
 }
@@ -89,7 +96,7 @@ async function checkIP() {
   saveButton.hidden = true;
   results.hidden = true;
   document.getElementById("map").hidden = true;
-  message.textContent = "Checking your IP...";
+  message.textContent = "Scanning network...";
 
   try {
     const response = await fetch("/scan");
