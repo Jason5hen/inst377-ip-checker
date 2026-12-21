@@ -1,10 +1,12 @@
 Developer Manual
 
 I started with the Week 13 template. The Express server runs from index.js.
-Website files in public/.
+The HTML, CSS and browser JavaScript are in public/.
 
-The browser uses Fetch in public/check.js to call the server. Leaflet draws the map. Chart.js groups saved checks by proxy result.
-Both libraries load from jsDelivr.
+The browser uses Fetch in public/check.js to call the server.
+Leaflet draws the map.
+Chart.js groups saved checks by proxy result.
+Both libraries load from jsDelivr. I also used a few CSS stylings we didn't cover in class.
 
 Installation
 
@@ -12,18 +14,18 @@ Installation
 2. Run npm install.
 3. Open the SQL Editor in Supabase. Run this code once if you don't already have a checks table.
 
-create table public.checks (
-id bigint generated always as identity primary key,
-created_at timestamptz not null default now(),
-city text,
-country text,
-isp text,
-proxy boolean
-);
+   create table public.checks (
+   id bigint generated always as identity primary key,
+   created_at timestamptz not null default now(),
+   city text,
+   country text,
+   isp text,
+   proxy boolean
+   );
 
-alter table public.checks enable row level security;
-revoke all on public.checks from anon, authenticated;
-grant select, insert on public.checks to service_role;
+   alter table public.checks enable row level security;
+   revoke all on public.checks from anon, authenticated;
+   grant select, insert on public.checks to service_role;
 
 4. Create .env next to index.js. Add your Supabase URL and server secret key as shown below. Keep the key out of Git and public/.
 
@@ -40,7 +42,7 @@ API endpoints
 
 GET / — Serves the home page.
 
-GET /scan — Calls HackMyIP and returns the IP, city, country, latitude, longitude, ISP and proxy flag. The result needs to be saved seperately
+GET /scan — Calls HackMyIP and returns the IP, city, country, latitude, longitude, ISP and proxy flag. Click Save check if you want to keep the result.
 
 GET /history — Returns saved checks from Supabase, newest first.
 
@@ -61,29 +63,31 @@ Send all four fields. Use null for missing values.
 - Each text value must be 1 to 200 characters long. Spaces alone don’t count.
 - Set proxy to true, false or null.
 
-Error codes:
-400: Invalid submission
-500: database error
-502: failed HackMyIP lookup
-400 (vercel): missing visitor ip
+Error codes
+
+- 400 means the submitted data is invalid or Vercel didn't send the visitor's IP.
+- 500 means there was a database error.
+- 502 means the HackMyIP lookup failed.
 
 Manual testing
 
-There is no automated test suite. Follow these steps to test the app manually:
+I tested the app manually. There’s no automated test suite in this repo.
 
 1. Start the server and check that the navigation opens all three pages.
-2. Click Check IP. Look for the results and a map marker. check marker has coordinates.
-3. In Insomnia, send GET /scan using the local server address above. Expect a 200 and a JSON response.
-4. On a test database, send the example to POST /history. Expect 201. (Send {}and expect 400.)
+2. Open the Check IP page and click Check IP. You should see the results and a map marker if the lookup returns coordinates.
+3. In Insomnia, send GET /scan using the local server address above. Expect 200 and a JSON response.
+4. On a test database, send the example to POST /history. Expect 201. Then send {} and expect 400.
 5. Send GET /history. Expect 200 with the newest check first.
 6. Refresh the Check IP page. Make sure the table and chart count the new check once.
 
 Known issues
 
-Can't find hackmyip.com. Insomnia showed 'Couldn’t resolve host name'. Node.js showed ENOTFOUND. This remains an issue, not sure why this happens.
+I ran into a DNS issue on Windows while testing HackMyIP. Node.js gave me an ENOTFOUND error. Windows will use Cloudflare DNS (1.1.1.1) just for hackmyip.com. After that, the lookup for 8.8.8.8 worked in both Insomnia and Node.js.
 
-I tested the lookup with curl and Cloudflare DNS. Then I set Windows to use Cloudflare (1.1.1.1) for hackmyip.com only. The sample lookup for 8.8.8.8 returned 200 in both Insomnia and Node.js.
+- The map only gives you a rough location.
+- The proxy check can't tell you if your connection is secure.
+- Everyone can see and add saved checks. I started working on user accounts but didn't finish that part.
 
-- The map shows a rough location. The proxy check can’t tell you if your connection is secure.
-- Everyone can see and add saved checks. There are no user accounts.
-- an attempt was made to make users accounts but it was too much effort and thus stopped
+Roadmap
+
+The first thing I'd like to add is private history so people can keep their checks to themselves. After that, I'd add a way to delete your own checks. I'd also like to test the site in Safari and on actual phones.
