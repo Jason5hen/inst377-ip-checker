@@ -87,3 +87,5 @@ I tested the lookup with curl and Cloudflare DNS. Then I set Windows to use Clou
 - The map shows a rough location. The proxy check can’t tell you if your connection is secure.
 - Everyone can see and add saved checks. There are no user accounts.
 - an attempt was made to make users accounts but it was too much effort and thus stopped
+
+Some styling codes are not covered in this course.
