@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Check a public IP address and save the results.",
   "license": "ISC",
-  "author": "Anmol Dash",
+  "author": "Jason Shen",
   "type": "commonjs",
   "main": "index.js",
   "scripts": {

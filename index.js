@@ -1,4 +1,5 @@
 //Using wk13 template
+//run node and express server. connect to supabase, handle api requests, check incoming data
 
 const express = require("express");
 const bodyParser = require("body-parser");
@@ -87,7 +88,9 @@ app.get("/history", async (req, res) => {
 function validText(value) {
   //sometimes the lookup comes back without a city
   if (value === null) return true;
-  return typeof value === "string" && value.trim() !== "" && value.length <= 200;
+  return (
+    typeof value === "string" && value.trim() !== "" && value.length <= 200
+  );
 }
 
 app.post("/history", async (req, res) => {
